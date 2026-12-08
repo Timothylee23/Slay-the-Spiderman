@@ -7,5 +7,11 @@
   "SPIDERMAN-SPIDER_SENSE_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Block[/gold].",
   "SPIDERMAN-SPIDER_FORM_POWER.title": "Spider Form",
   "SPIDERMAN-SPIDER_FORM_POWER.description": "Your Attacks deal [blue]50%[/blue] more damage. At the start of your turn, add random Attacks to your [gold]Hand[/gold] that are free this turn. Whenever you play an Attack, lose HP.",
-  "SPIDERMAN-SPIDER_FORM_POWER.smartDescription": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add [blue]{Amount}[/blue] random {Amount:plural:Attack|Attacks} to your [gold]Hand[/gold], free this turn.\nWhenever you play an Attack, lose [blue]{HpLoss}[/blue] HP."
+  "SPIDERMAN-SPIDER_FORM_POWER.smartDescription": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add [blue]{Amount}[/blue] random {Amount:plural:Attack|Attacks} to your [gold]Hand[/gold], free this turn.\nWhenever you play an Attack, lose [blue]{HpLoss}[/blue] HP.",
+  "SPIDERMAN-FRIENDLY_NEIGHBORHOOD_POWER.title": "Friendly Neighborhood",
+  "SPIDERMAN-FRIENDLY_NEIGHBORHOOD_POWER.description": "At the start of your turn, ALL other players gain [gold]Block[/gold].",
+  "SPIDERMAN-FRIENDLY_NEIGHBORHOOD_POWER.smartDescription": "At the start of your turn, ALL other players gain [blue]{Amount}[/blue] [gold]Block[/gold].",
+  "SPIDERMAN-SPIDER_TEAM_POWER.title": "Spider-Team",
+  "SPIDERMAN-SPIDER_TEAM_POWER.description": "Gain [gold]Strength[/gold] until the end of this turn.",
+  "SPIDERMAN-SPIDER_TEAM_POWER.smartDescription": "Gain [blue]{Amount}[/blue] [gold]Strength[/gold] until the end of this turn."
 }

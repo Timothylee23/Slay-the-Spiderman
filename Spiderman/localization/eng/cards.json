@@ -32,5 +32,15 @@
   "SPIDERMAN-MASK_OFF.title": "Mask Off",
   "SPIDERMAN-MASK_OFF.description": "Draw {Cards:diff()} cards.\nGain {Energy:energyIcons()}.",
   "SPIDERMAN-SPIDER_FORM.title": "Spider Form",
-  "SPIDERMAN-SPIDER_FORM.description": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add a random Attack to your [gold]Hand[/gold]. It's free to play this turn.\nWhenever you play an Attack, lose [blue]1[/blue] HP."
+  "SPIDERMAN-SPIDER_FORM.description": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add a random Attack to your [gold]Hand[/gold]. It's free to play this turn.\nWhenever you play an Attack, lose [blue]1[/blue] HP.",
+  "SPIDERMAN-WEB_PULL.title": "Web Pull",
+  "SPIDERMAN-WEB_PULL.description": "Give another player {Block:diff()} [gold]Block[/gold].",
+  "SPIDERMAN-TEAM_UP.title": "Team-Up",
+  "SPIDERMAN-TEAM_UP.description": "Deal {Damage:diff()} damage.\nALL other players draw {Cards:diff()} {Cards:plural:card|cards}.",
+  "SPIDERMAN-WEB_SHARE.title": "Web Share",
+  "SPIDERMAN-WEB_SHARE.description": "Another player gains {Energy:energyIcons()} and draws {Cards:diff()} {Cards:plural:card|cards}.",
+  "SPIDERMAN-FRIENDLY_NEIGHBORHOOD.title": "Friendly Neighborhood",
+  "SPIDERMAN-FRIENDLY_NEIGHBORHOOD.description": "At the start of your turn, ALL other players gain {FriendlyNeighborhoodPower:diff()} [gold]Block[/gold].",
+  "SPIDERMAN-SPIDER_TEAM.title": "Spider-Team",
+  "SPIDERMAN-SPIDER_TEAM.description": "ALL players gain {SpiderTeamPower:diff()} [gold]Strength[/gold] until the end of this turn."
 }

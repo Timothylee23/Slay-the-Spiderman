@@ -15,10 +15,11 @@ function ConvertTo-TitleText([string]$snake) {
     return (($snake -split '_') | Where-Object { $_ } | ForEach-Object { $_.Substring(0,1).ToUpper() + $_.Substring(1) }) -join ' '
 }
 
-# Concrete classes in a code folder, skipping the abstract Spiderman* base classes.
+# Concrete cards/relics/powers in a code folder: classes deriving from a Spiderman* base class
+# (e.g. ": SpidermanCard(" or ": SpidermanPower"). Skips the abstract bases and helper classes.
 function Get-ModClassNames([string]$folder) {
     Get-ChildItem (Join-Path $CodeDir $folder) -Filter *.cs |
-        Where-Object { (Get-Content $_.FullName -Raw) -notmatch 'public abstract class' } |
+        Where-Object { $src = Get-Content $_.FullName -Raw; $src -notmatch 'public abstract class' -and $src -match ':\s*Spiderman\w+\b' } |
         ForEach-Object { $_.BaseName }
 }
 
