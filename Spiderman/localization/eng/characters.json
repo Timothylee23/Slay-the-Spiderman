@@ -1,0 +1,16 @@
+{
+  "SPIDERMAN-SPIDERMAN.title": "The Spider",
+  "SPIDERMAN-SPIDERMAN.titleObject": "The Spider",
+  "SPIDERMAN-SPIDERMAN.description": "A friendly neighborhood wall-crawler who webs up foes and never stops quipping.",
+  "SPIDERMAN-SPIDERMAN.pronounObject": "him",
+  "SPIDERMAN-SPIDERMAN.possessiveAdjective": "his",
+  "SPIDERMAN-SPIDERMAN.pronounPossessive": "his",
+  "SPIDERMAN-SPIDERMAN.pronounSubject": "he",
+  "SPIDERMAN-SPIDERMAN.goldMonologue": "Rent's due, and this is the most money I've ever seen.",
+  "SPIDERMAN-SPIDERMAN.eventDeathPrevention": "With great power comes... not dying here.",
+  "SPIDERMAN-SPIDERMAN.aromaPrinciple": "[sine][red]...responsibility... always...[/red][/sine]",
+  "SPIDERMAN-SPIDERMAN.cardsModifierTitle": "Spider Cards",
+  "SPIDERMAN-SPIDERMAN.cardsModifierDescription": "Spider cards will now appear in rewards and shops.",
+  "SPIDERMAN-SPIDERMAN.banter.alive.endTurnPing": "Thwip!",
+  "SPIDERMAN-SPIDERMAN.banter.dead.endTurnPing": "..."
+}

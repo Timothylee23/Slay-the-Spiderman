@@ -1,0 +1,8 @@
+{
+  "SPIDERMAN-WEBBED_POWER.title": "Webbed",
+  "SPIDERMAN-WEBBED_POWER.description": "Webbed creatures deal [blue]3[/blue] less damage per Attack hit.",
+  "SPIDERMAN-WEBBED_POWER.smartDescription": "Attacks deal [blue]{DamageDecrease}[/blue] less damage per hit for [blue]{Amount}[/blue] {Amount:plural:turn|turns}.",
+  "SPIDERMAN-SPIDER_SENSE_POWER.title": "Spider-Sense",
+  "SPIDERMAN-SPIDER_SENSE_POWER.description": "At the start of your turn, gain [gold]Block[/gold].",
+  "SPIDERMAN-SPIDER_SENSE_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Block[/gold]."
+}
