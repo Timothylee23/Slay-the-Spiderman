@@ -7,6 +7,11 @@ param([switch]$Force)
 $Red   = [System.Drawing.Color]::FromArgb(255, 200, 30, 40)
 $Blue  = [System.Drawing.Color]::FromArgb(255, 20, 50, 140)
 $Dark  = [System.Drawing.Color]::FromArgb(255, 12, 14, 30)
+$Black = [System.Drawing.Color]::FromArgb(255, 8, 8, 10)
+$White = [System.Drawing.Color]::FromArgb(245, 240, 240, 245)
+
+# Cards and powers drawn in the black symbiote style (white spider on black) instead of red/blue/purple.
+$SymbioteNames = @('spider_form', 'spider_form_power')
 
 function Write-IfNeeded($bmp, [string]$path) {
     if ((Test-Path $path) -and -not $Force) { $bmp.Dispose(); return $false }
@@ -65,7 +70,10 @@ function Fill-Gradient($g, [int]$w, [int]$h, $c1, $c2) {
 # Card art: background colour by card type, web, spider emblem, card name.
 function New-CardArt([string]$snake, [string]$type, [int]$w, [int]$h) {
     $c = New-Canvas $w $h; $g = $c.Graphics
+    $symbiote = $SymbioteNames -contains $snake
+    if ($symbiote) { $type = 'Symbiote' }
     switch ($type) {
+        'Symbiote' { Fill-Gradient $g $w $h ([System.Drawing.Color]::FromArgb(255, 45, 45, 55)) $Black }
         'Attack' { Fill-Gradient $g $w $h $Red $Dark }
         'Power'  { Fill-Gradient $g $w $h ([System.Drawing.Color]::FromArgb(255, 120, 20, 140)) $Dark }
         default  { Fill-Gradient $g $w $h $Blue $Dark }
@@ -74,7 +82,8 @@ function New-CardArt([string]$snake, [string]$type, [int]$w, [int]$h) {
     $seed = 0; foreach ($ch in $snake.ToCharArray()) { $seed = ($seed * 31 + [int]$ch) % 100000 }
     $cx = $w * (0.2 + ($seed % 60) / 100.0); $cy = $h * (0.25 + (($seed / 60) % 50) / 100.0)
     Draw-Web $g $cx $cy ([float]($w * 1.1)) ([System.Drawing.Color]::FromArgb(110, 255, 255, 255)) ([float]($w / 300.0)) 14 9
-    Draw-Spider $g ([float]($w / 2)) ([float]($h * 0.45)) ([float]($h * 0.55)) ([System.Drawing.Color]::FromArgb(235, 10, 10, 18))
+    $spiderColor = if ($symbiote) { $White } else { [System.Drawing.Color]::FromArgb(235, 10, 10, 18) }
+    Draw-Spider $g ([float]($w / 2)) ([float]($h * 0.45)) ([float]($h * 0.55)) $spiderColor
     $font = New-Object System.Drawing.Font 'Segoe UI', ([float]($h * 0.085)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
     $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
     $text = ConvertTo-TitleText $snake
@@ -86,14 +95,14 @@ function New-CardArt([string]$snake, [string]$type, [int]$w, [int]$h) {
 }
 
 # Round icon used for relics, powers and character UI: coloured disc, web, spider.
-function New-Icon([int]$size, $color, [bool]$spider = $true) {
+function New-Icon([int]$size, $color, [bool]$spider = $true, $spiderColor = [System.Drawing.Color]::FromArgb(255, 10, 10, 18)) {
     $c = New-Canvas $size $size; $g = $c.Graphics
     $m = [float]($size * 0.06); $d = [float]($size - 2 * $m)
     $br = New-Object System.Drawing.SolidBrush $color; $g.FillEllipse($br, $m, $m, $d, $d); $br.Dispose()
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath; $path.AddEllipse($m, $m, $d, $d); $g.SetClip($path)
     Draw-Web $g ([float]($size / 2)) ([float]($size / 2)) ([float]($size / 2)) ([System.Drawing.Color]::FromArgb(150, 255, 255, 255)) ([float][Math]::Max(1, $size / 90.0)) 10 5
     $g.ResetClip()
-    if ($spider) { Draw-Spider $g ([float]($size / 2)) ([float]($size * 0.52)) ([float]($size * 0.62)) ([System.Drawing.Color]::FromArgb(255, 10, 10, 18)) }
+    if ($spider) { Draw-Spider $g ([float]($size / 2)) ([float]($size * 0.52)) ([float]($size * 0.62)) $spiderColor }
     $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 15, 15, 25)), ([float][Math]::Max(1, $size / 40.0))
     $g.DrawEllipse($pen, $m, $m, $d, $d); $pen.Dispose(); $g.Dispose()
     return $c.Bitmap
@@ -129,8 +138,10 @@ foreach ($cls in Get-ModClassNames 'Powers') {
     $snake = ConvertTo-SnakeName $cls
     $isDebuff = (Get-Content (Join-Path $CodeDir "Powers\$cls.cs") -Raw) -match 'PowerType\.Debuff'
     $col = if ($isDebuff) { $Blue } else { $Red }
-    if (Write-IfNeeded (New-Icon 64 $col) (Join-Path $ImagesDir "powers\$snake.png")) { $made++ }
-    if (Write-IfNeeded (New-Icon 256 $col) (Join-Path $ImagesDir "powers\big\$snake.png")) { $made++ }
+    $spiderCol = [System.Drawing.Color]::FromArgb(255, 10, 10, 18)
+    if ($SymbioteNames -contains $snake) { $col = $Black; $spiderCol = $White }
+    if (Write-IfNeeded (New-Icon 64 $col $true $spiderCol) (Join-Path $ImagesDir "powers\$snake.png")) { $made++ }
+    if (Write-IfNeeded (New-Icon 256 $col $true $spiderCol) (Join-Path $ImagesDir "powers\big\$snake.png")) { $made++ }
 }
 
 # Character UI. These files already exist as template placeholders, so only replace them with -Force.

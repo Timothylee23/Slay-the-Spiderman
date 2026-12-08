@@ -4,5 +4,8 @@
   "SPIDERMAN-WEBBED_POWER.smartDescription": "Attacks deal [blue]{DamageDecrease}[/blue] less damage per hit for [blue]{Amount}[/blue] {Amount:plural:turn|turns}.",
   "SPIDERMAN-SPIDER_SENSE_POWER.title": "Spider-Sense",
   "SPIDERMAN-SPIDER_SENSE_POWER.description": "At the start of your turn, gain [gold]Block[/gold].",
-  "SPIDERMAN-SPIDER_SENSE_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Block[/gold]."
+  "SPIDERMAN-SPIDER_SENSE_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Block[/gold].",
+  "SPIDERMAN-SPIDER_FORM_POWER.title": "Spider Form",
+  "SPIDERMAN-SPIDER_FORM_POWER.description": "Your Attacks deal [blue]50%[/blue] more damage. At the start of your turn, add random Attacks to your [gold]Hand[/gold] that are free this turn. Whenever you play an Attack, lose HP.",
+  "SPIDERMAN-SPIDER_FORM_POWER.smartDescription": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add [blue]{Amount}[/blue] random {Amount:plural:Attack|Attacks} to your [gold]Hand[/gold], free this turn.\nWhenever you play an Attack, lose [blue]{HpLoss}[/blue] HP."
 }

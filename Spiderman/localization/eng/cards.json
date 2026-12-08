@@ -30,5 +30,7 @@
   "SPIDERMAN-MAXIMUM_SPIDER.title": "Maximum Spider",
   "SPIDERMAN-MAXIMUM_SPIDER.description": "Deal {Damage:diff()} damage to ALL enemies {HitCount:diff()} times.",
   "SPIDERMAN-MASK_OFF.title": "Mask Off",
-  "SPIDERMAN-MASK_OFF.description": "Draw {Cards:diff()} cards.\nGain {Energy:energyIcons()}."
+  "SPIDERMAN-MASK_OFF.description": "Draw {Cards:diff()} cards.\nGain {Energy:energyIcons()}.",
+  "SPIDERMAN-SPIDER_FORM.title": "Spider Form",
+  "SPIDERMAN-SPIDER_FORM.description": "Your Attacks deal [blue]50%[/blue] more damage.\nAt the start of your turn, add a random Attack to your [gold]Hand[/gold]. It's free to play this turn.\nWhenever you play an Attack, lose [blue]1[/blue] HP."
 }
