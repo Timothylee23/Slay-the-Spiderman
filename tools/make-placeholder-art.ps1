@@ -200,7 +200,7 @@ function New-CombatFigure([int]$w = 260, [int]$h = 380, [switch]$Symbiote) {
         $blue = [System.Drawing.Color]::FromArgb(255, 44, 44, 56)   # panels, a touch lighter for shape
         $ink  = [System.Drawing.Color]::FromArgb(255, 4, 4, 6)
         $webPen = [System.Drawing.Color]::FromArgb(70, 120, 120, 140)
-        $emblem = [System.Drawing.Color]::FromArgb(255, 240, 240, 245); $emblemSize = 96; $eyeScale = 1.3
+        $emblem = [System.Drawing.Color]::FromArgb(255, 240, 240, 245); $emblemSize = 84; $eyeScale = 1.3
     }
     $outline = New-Object System.Drawing.Pen $ink, 4; $outline.LineJoin = 'Round'
     $redB = New-Object System.Drawing.SolidBrush $red; $blueB = New-Object System.Drawing.SolidBrush $blue
@@ -242,8 +242,9 @@ function New-CombatFigure([int]$w = 260, [int]$h = 380, [switch]$Symbiote) {
         $g.FillPath($blueB, $panel)
     }
     $g.SetClip($torso); Draw-Web $g 130 150 140 $webPen 1.5 12 7; $g.ResetClip()
+    # Clip the emblem to the torso so its legs never stick out past the body.
+    $g.SetClip($torso); Draw-Spider $g 130 172 $emblemSize $emblem; $g.ResetClip()
     $g.DrawPath($outline, $torso)
-    Draw-Spider $g 130 178 $emblemSize $emblem
 
     # Head: red mask with web lines and big white eye lenses.
     $head = New-Object System.Drawing.Drawing2D.GraphicsPath; $head.AddEllipse(96, 28, 68, 86)
@@ -265,6 +266,73 @@ function New-CombatFigure([int]$w = 260, [int]$h = 380, [switch]$Symbiote) {
 }
 if (Write-IfNeeded (New-CombatFigure) (Join-Path $ImagesDir 'charui\combat.png')) { $made++ }
 if (Write-IfNeeded (New-CombatFigure -Symbiote) (Join-Path $ImagesDir 'charui\combat_symbiote.png')) { $made++ }
+
+# Symbiote tendrils laid over a card while Spider Form is active (SymbioteCardFrames.cs).
+# Transparent 600x772: the card frame fills the middle 440x612, with an 80 px margin all round
+# so the tendrils can reach out past the card's edges.
+function New-SymbioteTendrils([int]$w = 600, [int]$h = 772, [int]$m = 80) {
+    $c = New-Canvas $w $h; $g = $c.Graphics
+    $rnd = [System.Random]::new(4242)
+    $body = [System.Drawing.Color]::FromArgb(255, 8, 8, 12)
+    $sheen = [System.Drawing.Color]::FromArgb(150, 120, 125, 150)
+    # A tapered tendril: sample a bezier and draw it in short segments that get thinner towards the tip.
+    function Tendril($p0, $p1, $p2, $p3, [double]$w0) {
+        $pts = for ($i = 0; $i -le 28; $i++) {
+            $t = $i / 28.0; $u = 1 - $t
+            New-Object System.Drawing.PointF ([float]($u*$u*$u*$p0[0] + 3*$u*$u*$t*$p1[0] + 3*$u*$t*$t*$p2[0] + $t*$t*$t*$p3[0])),
+                                             ([float]($u*$u*$u*$p0[1] + 3*$u*$u*$t*$p1[1] + 3*$u*$t*$t*$p2[1] + $t*$t*$t*$p3[1]))
+        }
+        foreach ($layer in @(@($body, 1.0), @($sheen, 0.28))) {
+            for ($i = 0; $i -lt 28; $i++) {
+                $wd = [Math]::Max(1.5, $w0 * (1 - $i / 28.0) * $layer[1])
+                $pen = New-Object System.Drawing.Pen $layer[0], ([float]$wd); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+                $g.DrawLine($pen, $pts[$i], $pts[$i + 1]); $pen.Dispose()
+            }
+        }
+    }
+    $left = $m; $right = $w - $m; $top = $m; $bottom = $h - $m
+    # Tendrils escaping from each edge: start just inside the frame, curl outwards past it.
+    # Each entry: start x, start y, outward direction x, outward direction y.
+    $starts = New-Object System.Collections.Generic.List[double[]]
+    for ($k = 0; $k -lt 4; $k++) { $starts.Add([double[]]@(($left + 8), ($top + 90 + $k * 140), -1, 0)) }
+    for ($k = 0; $k -lt 4; $k++) { $starts.Add([double[]]@(($right - 8), ($top + 140 + $k * 130), 1, 0)) }
+    for ($k = 0; $k -lt 3; $k++) { $starts.Add([double[]]@(($left + 90 + $k * 130), ($bottom - 8), 0, 1)) }
+    for ($k = 0; $k -lt 2; $k++) { $starts.Add([double[]]@(($left + 130 + $k * 180), ($top + 8), 0, -1)) }
+    foreach ($st in $starts) {
+        if ($true) {
+            $s = @($st[0], $st[1]); $ox = $st[2]; $oy = $st[3]
+            $len = 70 + $rnd.Next(0, 40); $curl = ($rnd.NextDouble() - 0.5) * 140
+            # Parenthesise each coordinate: in PowerShell the comma binds tighter than + and *.
+            $p0 = @(($s[0] - $ox * 20), ($s[1] - $oy * 20))
+            $p1 = @(($s[0] + $ox * $len * 0.4 + $oy * $curl * 0.3), ($s[1] + $oy * $len * 0.4 + $ox * $curl * 0.3))
+            $p2 = @(($s[0] + $ox * $len * 0.8 - $oy * $curl), ($s[1] + $oy * $len * 0.8 - $ox * $curl))
+            $p3 = @(($s[0] + $ox * $len + $oy * $curl * 0.6), ($s[1] + $oy * $len + $ox * $curl * 0.6))
+            Tendril $p0 $p1 $p2 $p3 (16 + $rnd.Next(0, 8))
+        }
+    }
+    # Corner tendrils, the biggest, wrapping round the card's corners.
+    foreach ($corner in @(@($left, $top, -1, -1), @($right, $top, 1, -1), @($left, $bottom, -1, 1), @($right, $bottom, 1, 1))) {
+        $cx = $corner[0]; $cy = $corner[1]; $sx = $corner[2]; $sy = $corner[3]
+        Tendril @(($cx - $sx * 30), ($cy - $sy * 30)) @(($cx + $sx * 30), ($cy - $sy * 10)) @(($cx + $sx * 70), ($cy + $sy * 50)) @(($cx + $sx * 20), ($cy + $sy * 75)) 22
+    }
+    # Goo creeping in along the inside of the frame edge.
+    $goo = New-Object System.Drawing.SolidBrush $body
+    foreach ($side in 0..3) {
+        for ($k = 0; $k -lt 7; $k++) {
+            $r = 7 + $rnd.Next(0, 9); $t = $rnd.NextDouble()
+            switch ($side) {
+                0 { $x = $left + 4;  $y = $top + $t * ($bottom - $top) }
+                1 { $x = $right - 4; $y = $top + $t * ($bottom - $top) }
+                2 { $x = $left + $t * ($right - $left); $y = $top + 4 }
+                3 { $x = $left + $t * ($right - $left); $y = $bottom - 4 }
+            }
+            $g.FillEllipse($goo, [float]($x - $r), [float]($y - $r), [float](2 * $r), [float](2 * $r))
+        }
+    }
+    $goo.Dispose(); $g.Dispose()
+    return $c.Bitmap
+}
+if (Write-IfNeeded (New-SymbioteTendrils) (Join-Path $ImagesDir 'cards\symbiote_tendrils.png')) { $made++ }
 
 # Character select background (1920x1080): night city skyline, a big web, and the hero large on the right.
 function New-CharSelectBackground([int]$w = 1920, [int]$h = 1080) {

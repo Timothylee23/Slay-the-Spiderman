@@ -94,5 +94,21 @@
   "SPIDERMAN-IRON_SPIDER.title": "Iron Spider",
   "SPIDERMAN-IRON_SPIDER.description": "Gain {SpiderSensePower:diff()} [gold]Spider-Sense[/gold].\nGain {DexterityPower:diff()} [gold]Dexterity[/gold].",
   "SPIDERMAN-WEB_STORM.title": "Web Storm",
-  "SPIDERMAN-WEB_STORM.description": "Apply {WebbedPower:diff()} [gold]Webbed[/gold] and {WeakPower:diff()} [gold]Weak[/gold] to ALL enemies."
+  "SPIDERMAN-WEB_STORM.description": "Apply {WebbedPower:diff()} [gold]Webbed[/gold] and {WeakPower:diff()} [gold]Weak[/gold] to ALL enemies.",
+  "SPIDERMAN-WEB_BRIDGE.title": "Web Bridge",
+  "SPIDERMAN-WEB_BRIDGE.description": "You and another player gain {Block:diff()} [gold]Block[/gold].",
+  "SPIDERMAN-TAG_TEAM.title": "Tag Team",
+  "SPIDERMAN-TAG_TEAM.description": "Deal {Damage:diff()} damage.\nALL other players gain {SpiderTeamPower:diff()} [gold]Strength[/gold] this turn.",
+  "SPIDERMAN-COVERING_FIRE.title": "Covering Fire",
+  "SPIDERMAN-COVERING_FIRE.description": "Apply {WebbedPower:diff()} [gold]Webbed[/gold] to ALL enemies.\nALL other players gain {Block:diff()} [gold]Block[/gold].",
+  "SPIDERMAN-SWING_TO_THE_RESCUE.title": "Swing to the Rescue",
+  "SPIDERMAN-SWING_TO_THE_RESCUE.description": "Another player heals {Heal:diff()} HP.",
+  "SPIDERMAN-SPIDER_SENSE_NETWORK.title": "Spider-Sense Network",
+  "SPIDERMAN-SPIDER_SENSE_NETWORK.description": "ALL players gain {SpiderSensePower:diff()} [gold]Spider-Sense[/gold].",
+  "SPIDERMAN-WEB_RELAY.title": "Web Relay",
+  "SPIDERMAN-WEB_RELAY.description": "Another player draws {Cards:diff()} {Cards:plural:card|cards}.",
+  "SPIDERMAN-RALLY_THE_NEIGHBORHOOD.title": "Rally the Neighborhood",
+  "SPIDERMAN-RALLY_THE_NEIGHBORHOOD.description": "ALL players gain {Energy:energyIcons()} and draw {Cards:diff()} {Cards:plural:card|cards}.",
+  "SPIDERMAN-TEAM_FINISHER.title": "Team Finisher",
+  "SPIDERMAN-TEAM_FINISHER.description": "Deal {Damage:diff()} damage to ALL enemies once for each player in the fight."
 }

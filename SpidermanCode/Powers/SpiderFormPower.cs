@@ -19,12 +19,14 @@ public sealed class SpiderFormPower : SpidermanPower
     public override Task AfterApplied(Creature? applier, CardModel? cardSource)
     {
         SpidermanVisuals.SetSymbioteSuit(Owner, symbiote: true);
+        SymbioteCardFrames.Refresh();
         return Task.CompletedTask;
     }
 
     public override Task AfterRemoved(Creature oldOwner)
     {
         SpidermanVisuals.SetSymbioteSuit(oldOwner, symbiote: false);
+        SymbioteCardFrames.Refresh();
         return Task.CompletedTask;
     }
 

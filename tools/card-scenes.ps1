@@ -670,4 +670,63 @@ $CardScenes = @{
         Draw-Hero $g 390 470 0.85 0 'stand' (C 255 30 30 40) (C 255 220 40 60)
         Draw-Hero $g 610 470 0.85 0 'stand'
         Draw-Hero $g 830 500 0.75 6 'shoot' (C 255 40 40 50) (C 255 240 200 40) }
+    'web_bridge' = { param($g)
+        Draw-Backdrop $g (C 255 100 170 230) (C 255 30 60 120) 90
+        Draw-Skyline $g 161 (C 255 40 60 110) (C 255 220 235 255) 360
+        Draw-Net $g 300 60 (C 255 245 245 255)
+        Draw-Hero $g 230 240 0.8 0 'crouch'
+        Draw-Hero $g 770 240 0.8 0 'crouch' (C 255 240 240 245) (C 255 30 130 160) }
+    'tag_team' = { param($g)
+        Draw-Backdrop $g (C 255 240 90 60) (C 255 60 20 80) 45
+        Draw-Burst $g 780 320 150 75 11 (C 255 255 230 90) 0 $Ink
+        Draw-Monster $g 820 300 0.6 20
+        Draw-Hero $g 520 430 1.0 -10 'kick'
+        Draw-Hero $g 200 460 0.8 0 'wave' (C 255 30 30 40) (C 255 220 40 60)
+        Draw-Arrow $g 180 180 220 0 (C 255 255 220 90) 30 }
+    'covering_fire' = { param($g)
+        Draw-Backdrop $g (C 255 70 90 140) (C 255 15 20 40) 0
+        foreach ($i in 0..4) { Draw-WebLine $g 230 330 (620 + ($i % 2) * 120) (100 + $i * 130) 4 (C 190 255 255 255) }
+        foreach ($i in 0..4) { Draw-Splat $g (620 + ($i % 2) * 120) (100 + $i * 130) 60 (170 + $i) }
+        Draw-Hero $g 200 470 0.85 0 'shoot'
+        Draw-WebDisc $g 420 560 150 (C 70 230 240 255) (C 220 240 245 255)
+        Draw-Hero $g 420 610 0.55 0 'crouch' (C 255 240 240 245) (C 255 230 60 150) }
+    'swing_to_the_rescue' = { param($g)
+        Draw-Backdrop $g (C 255 255 190 150) (C 255 200 80 110) 90
+        Draw-Skyline $g 181 (C 255 140 70 90) (C 255 255 235 200) 300
+        Draw-WebLine $g 520 200 640 -20 6
+        Draw-Hero $g 470 400 0.9 20 'swing'
+        Draw-Heart $g 760 230 0.55 (C 255 235 50 80)
+        Draw-Hero $g 760 560 0.6 -10 'crouch' (C 255 240 240 245) (C 255 30 130 160) }
+    'spider_sense_network' = { param($g)
+        Draw-Backdrop $g (C 255 80 30 150) (C 255 15 5 40) 90
+        $pen = New-RoundPen (C 200 255 240 120) 8; $pen.DashStyle = 'Dash'
+        $g.DrawLine($pen, 230, 330, 500, 330); $g.DrawLine($pen, 500, 330, 770, 330); $pen.Dispose()
+        foreach ($cx in 230, 500, 770) { Draw-Glow $g $cx 330 180 (C 150 255 120 200); Draw-SenseLines $g $cx 320 120 180 8 (C 255 255 240 120) 6 }
+        Draw-Mask $g 230 330 0.32 0 (C 255 240 240 245)
+        Draw-Mask $g 500 330 0.36 0
+        Draw-Mask $g 770 330 0.32 0 (C 255 30 30 40) }
+    'web_relay' = { param($g)
+        Draw-Backdrop $g (C 255 30 170 140) (C 255 10 50 60) 0
+        Draw-Hero $g 200 480 0.85 0 'shoot'
+        Draw-WebLine $g 330 330 690 330 5
+        foreach ($i in 0..2) {
+            $card = New-RoundRect (430 + $i * 90) (230 + ($i % 2) * 30) 80 110 12
+            Fill-Outlined $g $card (C 255 245 240 225) $Ink 6
+        }
+        Draw-Hero $g 800 480 0.85 0 'wave' (C 255 240 240 245) (C 255 120 60 200) }
+    'rally_the_neighborhood' = { param($g)
+        Draw-Backdrop $g (C 255 255 210 120) (C 255 220 90 60) 90
+        Draw-RadialLines $g 500 250 100 900 30 (C 90 255 255 230) 12
+        Draw-Skyline $g 191 (C 255 150 70 60) (C 255 255 240 200) 260
+        Draw-Bolt $g 500 180 0.7 0 (C 255 255 240 90)
+        Draw-Hero $g 250 520 0.7 0 'wave' (C 255 240 240 245) (C 255 230 60 150)
+        Draw-Hero $g 500 520 0.8 0 'wave'
+        Draw-Hero $g 750 520 0.7 0 'wave' (C 255 30 30 40) (C 255 220 40 60) }
+    'team_finisher' = { param($g)
+        Draw-Backdrop $g (C 255 170 20 40) (C 255 20 0 10) 90
+        Draw-Burst $g 500 560 330 150 16 (C 255 255 220 80) 0 $Ink
+        Draw-Monster $g 360 580 0.55 -10; Draw-Monster $g 640 580 0.55 10 (C 255 60 110 70)
+        Draw-Hero $g 260 230 0.75 -150 'kick' (C 255 240 240 245) (C 255 30 130 160)
+        Draw-Hero $g 500 200 0.8 180 'punch'
+        Draw-Hero $g 740 230 0.75 150 'kick' (C 255 30 30 40) (C 255 220 40 60) }
 }
