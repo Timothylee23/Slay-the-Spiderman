@@ -1,7 +1,8 @@
-# Generates original spider-web themed art for every card, relic, power and potion, plus character UI icons.
+﻿# Generates original spider-web themed art for every card, relic, power and potion, plus character UI icons.
 # Usage:  powershell -ExecutionPolicy Bypass -File tools\make-placeholder-art.ps1 [-Force]
 # Without -Force, existing images are kept, so art you imported is never overwritten.
-param([switch]$Force)
+# -Cards redraws every card portrait (only cards) from the scenes in card-scenes.ps1.
+param([switch]$Force, [switch]$Cards)
 . (Join-Path $PSScriptRoot 'ArtCommon.ps1')
 
 $Red   = [System.Drawing.Color]::FromArgb(255, 200, 30, 40)
@@ -67,9 +68,17 @@ function Fill-Gradient($g, [int]$w, [int]$h, $c1, $c2) {
     $g.FillRectangle($br, $rect); $br.Dispose()
 }
 
-# Card art: background colour by card type, web, spider emblem, card name.
+. (Join-Path $PSScriptRoot 'card-scenes.ps1')
+
+# Card art: the card's own scene from card-scenes.ps1, or a generic web and spider if it has none yet.
 function New-CardArt([string]$snake, [string]$type, [int]$w, [int]$h) {
     $c = New-Canvas $w $h; $g = $c.Graphics
+    if ($CardScenes.ContainsKey($snake)) {
+        $g.ScaleTransform([float]($w / 1000.0), [float]($h / 760.0))
+        & $CardScenes[$snake] $g
+        $g.Dispose(); return $c.Bitmap
+    }
+    Write-Warning "No scene for card '$snake' in card-scenes.ps1; using the generic art."
     $symbiote = $SymbioteNames -contains $snake
     if ($symbiote) { $type = 'Symbiote' }
     switch ($type) {
@@ -106,6 +115,7 @@ function New-Icon([int]$size, $color, [bool]$spider = $true, $spiderColor = [Sys
 $made = 0
 
 # Cards
+$keepForce = $Force; if ($Cards) { $Force = $true }
 foreach ($cls in Get-ModClassNames 'Cards') {
     $snake = ConvertTo-SnakeName $cls
     $src = Get-Content (Join-Path $CodeDir "Cards\$cls.cs") -Raw
@@ -113,6 +123,7 @@ foreach ($cls in Get-ModClassNames 'Cards') {
     if (Write-IfNeeded (New-CardArt $snake $type 1000 760) (Join-Path $ImagesDir "card_portraits\big\$snake.png")) { $made++ }
     if (Write-IfNeeded (New-CardArt $snake $type 250 190) (Join-Path $ImagesDir "card_portraits\$snake.png")) { $made++ }
 }
+$Force = $keepForce
 
 # Relics (icon, outline, big icon)
 foreach ($cls in Get-ModClassNames 'Relics') {
