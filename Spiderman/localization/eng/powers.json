@@ -13,5 +13,8 @@
   "SPIDERMAN-FRIENDLY_NEIGHBORHOOD_POWER.smartDescription": "At the start of your turn, ALL other players gain [blue]{Amount}[/blue] [gold]Block[/gold].",
   "SPIDERMAN-SPIDER_TEAM_POWER.title": "Spider-Team",
   "SPIDERMAN-SPIDER_TEAM_POWER.description": "Gain [gold]Strength[/gold] until the end of this turn.",
-  "SPIDERMAN-SPIDER_TEAM_POWER.smartDescription": "Gain [blue]{Amount}[/blue] [gold]Strength[/gold] until the end of this turn."
+  "SPIDERMAN-SPIDER_TEAM_POWER.smartDescription": "Gain [blue]{Amount}[/blue] [gold]Strength[/gold] until the end of this turn.",
+  "SPIDERMAN-WEB_TRAP_POWER.title": "Web Trap",
+  "SPIDERMAN-WEB_TRAP_POWER.description": "At the start of your turn, apply [gold]Webbed[/gold] to ALL enemies.",
+  "SPIDERMAN-WEB_TRAP_POWER.smartDescription": "At the start of your turn, apply [blue]{Amount}[/blue] [gold]Webbed[/gold] to ALL enemies."
 }
