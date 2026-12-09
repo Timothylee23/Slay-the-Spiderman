@@ -1,4 +1,4 @@
-# Generates original spider-web themed art for every card, relic and power, plus character UI icons.
+# Generates original spider-web themed art for every card, relic, power and potion, plus character UI icons.
 # Usage:  powershell -ExecutionPolicy Bypass -File tools\make-placeholder-art.ps1 [-Force]
 # Without -Force, existing images are kept, so art you imported is never overwritten.
 param([switch]$Force)
@@ -10,8 +10,8 @@ $Dark  = [System.Drawing.Color]::FromArgb(255, 12, 14, 30)
 $Black = [System.Drawing.Color]::FromArgb(255, 8, 8, 10)
 $White = [System.Drawing.Color]::FromArgb(245, 240, 240, 245)
 
-# Cards and powers drawn in the black symbiote style (white spider on black) instead of red/blue/purple.
-$SymbioteNames = @('spider_form', 'spider_form_power')
+# Cards, powers, relics and potions drawn in the black symbiote style (white spider on black) instead of red/blue/purple.
+$SymbioteNames = @('spider_form', 'spider_form_power', 'symbiote_sample', 'symbiote_sludge')
 
 function Write-IfNeeded($bmp, [string]$path) {
     if ((Test-Path $path) -and -not $Force) { $bmp.Dispose(); return $false }
@@ -125,9 +125,11 @@ foreach ($cls in Get-ModClassNames 'Relics') {
     $big = Join-Path $ImagesDir "relics\big\$snake.png"
     $small = Join-Path $ImagesDir "relics\$snake.png"
     $outline = Join-Path $ImagesDir "relics\${snake}_outline.png"
-    if (Write-IfNeeded (New-Icon 256 $Red) $big) { $made++ }
+    $col = $Red; $spiderCol = [System.Drawing.Color]::FromArgb(255, 10, 10, 18)
+    if ($SymbioteNames -contains $snake) { $col = $Black; $spiderCol = $White }
+    if (Write-IfNeeded (New-Icon 256 $col $true $spiderCol) $big) { $made++ }
     if ((-not (Test-Path $small)) -or $Force) {
-        $icon = New-Icon 94 $Red
+        $icon = New-Icon 94 $col $true $spiderCol
         Save-Png $icon $small
         $o = New-Outline $icon 3; Save-Png $o $outline; $o.Dispose(); $icon.Dispose(); $made += 2
     }
@@ -142,6 +144,40 @@ foreach ($cls in Get-ModClassNames 'Powers') {
     if ($SymbioteNames -contains $snake) { $col = $Black; $spiderCol = $White }
     if (Write-IfNeeded (New-Icon 64 $col $true $spiderCol) (Join-Path $ImagesDir "powers\$snake.png")) { $made++ }
     if (Write-IfNeeded (New-Icon 256 $col $true $spiderCol) (Join-Path $ImagesDir "powers\big\$snake.png")) { $made++ }
+}
+
+# Potions: a round flask with coloured liquid and a little web on the glass. 256x256 plus a white outline.
+function New-Potion([int]$size, $liquid) {
+    $c = New-Canvas $size $size; $g = $c.Graphics
+    $u = $size / 256.0
+    $neck = New-Object System.Drawing.RectangleF ([float](108 * $u)), ([float](30 * $u)), ([float](40 * $u)), ([float](70 * $u))
+    $bulb = New-Object System.Drawing.RectangleF ([float](48 * $u)), ([float](80 * $u)), ([float](160 * $u)), ([float](160 * $u))
+    $glass = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(200, 225, 235, 245))
+    $g.FillRectangle($glass, $neck); $g.FillEllipse($glass, $bulb); $glass.Dispose()
+    # Liquid fills the lower two thirds of the bulb.
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath; $path.AddEllipse([float](56 * $u), [float](88 * $u), [float](144 * $u), [float](144 * $u))
+    $g.SetClip($path)
+    $lb = New-Object System.Drawing.SolidBrush $liquid; $g.FillRectangle($lb, [float]0, [float](130 * $u), [float]$size, [float]$size); $lb.Dispose()
+    Draw-Web $g ([float](128 * $u)) ([float](165 * $u)) ([float](80 * $u)) ([System.Drawing.Color]::FromArgb(140, 255, 255, 255)) ([float][Math]::Max(1, 1.5 * $u)) 8 4
+    $g.ResetClip()
+    $cork = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 150, 105, 60))
+    $g.FillRectangle($cork, [float](104 * $u), [float](18 * $u), [float](48 * $u), [float](22 * $u)); $cork.Dispose()
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 20, 20, 30)), ([float][Math]::Max(1, 4 * $u))
+    $g.DrawRectangle($pen, $neck.X, $neck.Y, $neck.Width, $neck.Height); $g.DrawEllipse($pen, $bulb); $pen.Dispose()
+    $g.Dispose()
+    return $c.Bitmap
+}
+
+$potionColors = @{ 'web_fluid' = [System.Drawing.Color]::FromArgb(235, 215, 225, 240); 'web_bomb' = [System.Drawing.Color]::FromArgb(235, 40, 80, 190); 'symbiote_sludge' = [System.Drawing.Color]::FromArgb(245, 15, 15, 20) }
+foreach ($cls in Get-ModClassNames 'Potions') {
+    $snake = ConvertTo-SnakeName $cls
+    $liquid = if ($potionColors.ContainsKey($snake)) { $potionColors[$snake] } else { $Red }
+    $img = Join-Path $ImagesDir "potions\$snake.png"
+    if ((-not (Test-Path $img)) -or $Force) {
+        $potion = New-Potion 256 $liquid
+        Save-Png $potion $img
+        $o = New-Outline $potion 4; Save-Png $o (Join-Path $ImagesDir "potions\outline\$snake.png"); $o.Dispose(); $potion.Dispose(); $made += 2
+    }
 }
 
 # Character UI. These files already exist as template placeholders, so only replace them with -Force.

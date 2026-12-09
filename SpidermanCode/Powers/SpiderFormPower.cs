@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Factories;
+using Spiderman.SpidermanCode.Utils;
 
 namespace Spiderman.SpidermanCode.Powers;
 
@@ -24,15 +24,7 @@ public sealed class SpiderFormPower : SpidermanPower
     {
         if (!participants.Contains(Owner) || Owner.Player is not { } player) return;
         Flash();
-
-        var attacks = player.Character.CardPool
-            .GetUnlockedCards(player.UnlockState, player.RunState.CardMultiplayerConstraint)
-            .Where(c => c.Type == CardType.Attack);
-        foreach (var card in CardFactory.GetDistinctForCombat(player, attacks, Amount, player.RunState.Rng.CombatCardGeneration))
-        {
-            card.SetToFreeThisTurn();
-            await CardPileCmd.AddGeneratedCardToCombat(card, PileType.Hand, player);
-        }
+        await SymbioteAttacks.AddFreeRandomAttacks(player, Amount);
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
