@@ -1,0 +1,9 @@
+{
+  "title": "Slay the Spiderman",
+  "description": "A fan-made, non-commercial web-slinging character for Slay the Spire 2.\n\n[b]Features[/b]\n[list]\n[*]A new playable character with 70+ cards, each with its own art\n[*]Webbed: a debuff that weakens enemy attacks, with cards that stack it and cash it in\n[*]Spider Form: a symbiote power that boosts damage, gives free attacks, swaps to a black suit and turns your cards black with tendrils\n[*]13 co-op cards that only appear in multiplayer\n[*]Custom relics and potions\n[/list]\n\nRequires BaseLib. All art is original.",
+  "visibility": "public",
+  "changeNote": "First upload.",
+  "tags": [],
+  "dependencies": [3737335127],
+  "contentDescriptors": []
+}

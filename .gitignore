@@ -12,3 +12,6 @@ packages/
 Directory.Build.props
 # Your own source pictures for tools/import-art.ps1 (kept out of git)
 art_source/
+
+# Steam Workshop upload: built mod files are copied in before each upload
+workshop/content/
