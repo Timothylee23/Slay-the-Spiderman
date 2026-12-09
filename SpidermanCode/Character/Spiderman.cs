@@ -2,6 +2,7 @@
 using BaseLib.Utils.NodeFactories;
 using Spiderman.SpidermanCode.Extensions;
 using Godot;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using Spiderman.SpidermanCode.Cards;
@@ -58,4 +59,18 @@ public class Spiderman : PlaceholderCharacterModel
     public override string CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
     public override string CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
     public override string CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
+
+    /// <summary>
+    /// In-combat body: the image Spiderman/images/charui/combat.png, animated in code (see SpidermanVisuals)
+    /// instead of the placeholder Ironclad model.
+    /// Rest site and merchant scenes still use the placeholder until we make scenes for them.
+    /// </summary>
+    public override NCreatureVisuals? CreateCustomVisuals() => SpidermanVisuals.Create();
+
+    /// <summary>Character select background: our own scene if it was built at startup, otherwise the placeholder.</summary>
+    public override string CustomCharacterSelectBg =>
+        MainFile.HasCharacterSelectBackground ? CharacterSelectBackground.ScenePath : base.CustomCharacterSelectBg;
+
+    /// <summary>How long the game waits for the death animation (matches SpidermanVisuals' Dead animation).</summary>
+    public override float DeathAnimTime => 1.0f;
 }

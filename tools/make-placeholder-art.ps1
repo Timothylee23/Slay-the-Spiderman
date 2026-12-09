@@ -83,14 +83,9 @@ function New-CardArt([string]$snake, [string]$type, [int]$w, [int]$h) {
     $cx = $w * (0.2 + ($seed % 60) / 100.0); $cy = $h * (0.25 + (($seed / 60) % 50) / 100.0)
     Draw-Web $g $cx $cy ([float]($w * 1.1)) ([System.Drawing.Color]::FromArgb(110, 255, 255, 255)) ([float]($w / 300.0)) 14 9
     $spiderColor = if ($symbiote) { $White } else { [System.Drawing.Color]::FromArgb(235, 10, 10, 18) }
-    Draw-Spider $g ([float]($w / 2)) ([float]($h * 0.45)) ([float]($h * 0.55)) $spiderColor
-    $font = New-Object System.Drawing.Font 'Segoe UI', ([float]($h * 0.085)), ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-    $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'
-    $text = ConvertTo-TitleText $snake
-    $shadow = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(200, 0, 0, 0))
-    $g.DrawString($text, $font, $shadow, (New-Object System.Drawing.RectangleF ([float]3), ([float]($h * 0.82 + 3)), ([float]$w), ([float]($h * 0.2))), $fmt)
-    $g.DrawString($text, $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, ([float]($h * 0.82)), ([float]$w), ([float]($h * 0.2))), $fmt)
-    $font.Dispose(); $shadow.Dispose(); $g.Dispose()
+    Draw-Spider $g ([float]($w / 2)) ([float]($h * 0.5)) ([float]($h * 0.6)) $spiderColor
+    # No card name on the art: the game already shows it on the card's banner.
+    $g.Dispose()
     return $c.Bitmap
 }
 
@@ -180,6 +175,120 @@ foreach ($cls in Get-ModClassNames 'Potions') {
     }
 }
 
+# Combat figure (shown in fights instead of the placeholder body): an original masked hero in red and blue.
+# -Symbiote draws the black suit used while Spider Form is active (same pose, so the animations line up).
+function New-CombatFigure([int]$w = 260, [int]$h = 380, [switch]$Symbiote) {
+    $c = New-Canvas $w $h; $g = $c.Graphics
+    $red  = [System.Drawing.Color]::FromArgb(255, 205, 32, 42)
+    $blue = [System.Drawing.Color]::FromArgb(255, 30, 60, 165)
+    $ink  = [System.Drawing.Color]::FromArgb(255, 15, 15, 22)
+    $webPen = [System.Drawing.Color]::FromArgb(170, 20, 10, 15)
+    $emblem = $ink; $emblemSize = 56; $eyeScale = 1.0
+    if ($Symbiote) {
+        $red  = [System.Drawing.Color]::FromArgb(255, 24, 24, 30)   # suit
+        $blue = [System.Drawing.Color]::FromArgb(255, 44, 44, 56)   # panels, a touch lighter for shape
+        $ink  = [System.Drawing.Color]::FromArgb(255, 4, 4, 6)
+        $webPen = [System.Drawing.Color]::FromArgb(70, 120, 120, 140)
+        $emblem = [System.Drawing.Color]::FromArgb(255, 240, 240, 245); $emblemSize = 96; $eyeScale = 1.3
+    }
+    $outline = New-Object System.Drawing.Pen $ink, 4; $outline.LineJoin = 'Round'
+    $redB = New-Object System.Drawing.SolidBrush $red; $blueB = New-Object System.Drawing.SolidBrush $blue
+
+    function Fill-Shape($path, $brush) { $g.FillPath($brush, $path); $g.DrawPath($outline, $path) }
+    function Limb([float]$x1, [float]$y1, [float]$x2, [float]$y2, [float]$width, $color) {
+        $pen = New-Object System.Drawing.Pen $ink, ($width + 8); $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        $g.DrawLine($pen, $x1, $y1, $x2, $y2); $pen.Dispose()
+        $pen = New-Object System.Drawing.Pen $color, $width; $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+        $g.DrawLine($pen, $x1, $y1, $x2, $y2); $pen.Dispose()
+    }
+
+    # Legs (blue) with red boots, in a ready stance.
+    Limb 112 235 92 345 34 $blue
+    Limb 148 235 168 345 34 $blue
+    Limb 94 330 88 360 36 $red
+    Limb 166 330 172 360 36 $red
+
+    # Arms: blue upper, red gloves; one raised as if shooting a web.
+    Limb 78 125 52 215 26 $blue
+    Limb 52 215 46 238 28 $red
+    Limb 182 125 214 70 26 $blue
+    Limb 214 70 222 50 28 $red
+
+    # Torso: red with blue side panels.
+    $torso = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $torso.AddPolygon([System.Drawing.PointF[]]@(
+        (New-Object System.Drawing.PointF 72, 112), (New-Object System.Drawing.PointF 188, 112),
+        (New-Object System.Drawing.PointF 162, 245), (New-Object System.Drawing.PointF 98, 245)))
+    Fill-Shape $torso $redB
+    foreach ($side in -1, 1) {
+        $cx = 130
+        $panel = New-Object System.Drawing.Drawing2D.GraphicsPath
+        $panel.AddPolygon([System.Drawing.PointF[]]@(
+            (New-Object System.Drawing.PointF ([float]($cx + $side * 58)), 114),
+            (New-Object System.Drawing.PointF ([float]($cx + $side * 44)), 160),
+            (New-Object System.Drawing.PointF ([float]($cx + $side * 30)), 243),
+            (New-Object System.Drawing.PointF ([float]($cx + $side * 33)), 243)))
+        $g.FillPath($blueB, $panel)
+    }
+    $g.SetClip($torso); Draw-Web $g 130 150 140 $webPen 1.5 12 7; $g.ResetClip()
+    $g.DrawPath($outline, $torso)
+    Draw-Spider $g 130 178 $emblemSize $emblem
+
+    # Head: red mask with web lines and big white eye lenses.
+    $head = New-Object System.Drawing.Drawing2D.GraphicsPath; $head.AddEllipse(96, 28, 68, 86)
+    $g.FillPath($redB, $head)
+    $g.SetClip($head); Draw-Web $g 130 66 70 $webPen 1.5 12 5; $g.ResetClip()
+    $g.DrawPath($outline, $head)
+    foreach ($side in -1, 1) {
+        # Eye lens points are offsets from the face centre (130, 64), scaled up for the symbiote.
+        $pt = { param($dx, $dy) New-Object System.Drawing.PointF ([float](130 + $side * $dx * $eyeScale)), ([float](64 + $dy * $eyeScale)) }
+        $eye = New-Object System.Drawing.Drawing2D.GraphicsPath
+        $eye.AddBezier((& $pt 6 6), (& $pt 10 -14), (& $pt 30 -18), (& $pt 30 -4))
+        $eye.AddBezier((& $pt 30 -4), (& $pt 30 12), (& $pt 16 20), (& $pt 6 6))
+        $g.FillPath([System.Drawing.Brushes]::White, $eye)
+        $ep = New-Object System.Drawing.Pen $ink, 5; $g.DrawPath($ep, $eye); $ep.Dispose()
+    }
+
+    $outline.Dispose(); $redB.Dispose(); $blueB.Dispose(); $g.Dispose()
+    return $c.Bitmap
+}
+if (Write-IfNeeded (New-CombatFigure) (Join-Path $ImagesDir 'charui\combat.png')) { $made++ }
+if (Write-IfNeeded (New-CombatFigure -Symbiote) (Join-Path $ImagesDir 'charui\combat_symbiote.png')) { $made++ }
+
+# Character select background (1920x1080): night city skyline, a big web, and the hero large on the right.
+function New-CharSelectBackground([int]$w = 1920, [int]$h = 1080) {
+    $c = New-Canvas $w $h; $g = $c.Graphics
+    Fill-Gradient $g $w $h ([System.Drawing.Color]::FromArgb(255, 30, 22, 70)) ([System.Drawing.Color]::FromArgb(255, 6, 8, 20))
+    # Moon
+    $moon = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(70, 255, 245, 220)); $g.FillEllipse($moon, 1180, 90, 300, 300); $moon.Dispose()
+    $moon = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 245, 238, 215)); $g.FillEllipse($moon, 1220, 130, 220, 220); $moon.Dispose()
+    # Skyline: rows of dark buildings with lit windows (fixed seed so the image is the same every time).
+    $rng = New-Object System.Random 7
+    foreach ($layer in 0, 1) {
+        $shade = if ($layer -eq 0) { 32 } else { 16 }
+        $bb = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, $shade, $shade, ($shade + 18)))
+        $x = -20
+        while ($x -lt $w) {
+            $bw = $rng.Next(90, 200); $bh = $rng.Next(260, 620) - $layer * 120
+            $top = $h - $bh
+            $g.FillRectangle($bb, $x, $top, $bw, $bh)
+            $lit = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb((140 - $layer * 50), 255, 210, 110))
+            for ($wy = $top + 20; $wy -lt $h - 20; $wy += 34) { for ($wx = $x + 14; $wx -lt $x + $bw - 20; $wx += 30) {
+                if ($rng.NextDouble() -lt 0.35) { $g.FillRectangle($lit, $wx, $wy, 12, 16) } } }
+            $lit.Dispose()
+            $x += $bw + $rng.Next(4, 30)
+        }
+        $bb.Dispose()
+    }
+    # Big web anchored in the top-left corner.
+    Draw-Web $g 0 0 1100 ([System.Drawing.Color]::FromArgb(120, 235, 235, 245)) 2.5 10 10
+    # The hero, large, on the right.
+    $fig = New-CombatFigure
+    $g.DrawImage($fig, 1180, 150, 600, 877)
+    $fig.Dispose(); $g.Dispose()
+    return $c.Bitmap
+}
+if (Write-IfNeeded (New-CharSelectBackground) (Join-Path $ImagesDir 'charui\char_select_bg.png')) { $made++ }
 # Character UI. These files already exist as template placeholders, so only replace them with -Force.
 $ui = Join-Path $ImagesDir 'charui'
 if (Write-IfNeeded (New-Icon 128 $Red) (Join-Path $ui 'character_icon_char_name.png')) { $made++ }

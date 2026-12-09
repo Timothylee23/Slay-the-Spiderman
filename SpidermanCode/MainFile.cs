@@ -24,5 +24,10 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
+
+        HasCharacterSelectBackground = Character.CharacterSelectBackground.Build();
     }
+
+    /// <summary>True once our character select background scene has been built and saved.</summary>
+    public static bool HasCharacterSelectBackground { get; private set; }
 }

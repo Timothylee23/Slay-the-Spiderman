@@ -1,3 +1,4 @@
+using Spiderman.SpidermanCode.Character;
 using Spiderman.SpidermanCode.Utils;
 
 namespace Spiderman.SpidermanCode.Powers;
@@ -13,6 +14,19 @@ public sealed class SpiderFormPower : SpidermanPower
 
     // 1.5 = +50%. Does not grow with extra stacks; extra stacks only add more free Attacks per turn.
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("DamageMultiplier", 1.5m), new HpLossVar(1)];
+
+    // The symbiote takes over: switch to the black suit while this power is active.
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        SpidermanVisuals.SetSymbioteSuit(Owner, symbiote: true);
+        return Task.CompletedTask;
+    }
+
+    public override Task AfterRemoved(Creature oldOwner)
+    {
+        SpidermanVisuals.SetSymbioteSuit(oldOwner, symbiote: false);
+        return Task.CompletedTask;
+    }
 
     public override decimal ModifyDamageMultiplicative(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay)
     {
